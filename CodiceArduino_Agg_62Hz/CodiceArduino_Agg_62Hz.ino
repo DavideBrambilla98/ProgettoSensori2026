@@ -8,13 +8,13 @@
 const int PDM_SAMPLE_RATE    = 16000; // Frequenza nativa microfono (16 kHz)
 const int PDM_GAIN           = 30;    // Guadagno digitale aumentato (default: 20)
 const int DECIMATION_FACTOR  = 32;    // Media ogni 32 campioni -> 16000 / 32 = 500 Hz
-const int PDM_BUFFER_SAMPLES = 256;   // 256 campioni @ 16 kHz = 16 ms esatti
+const int PDM_BUFFER_SAMPLES = 256;   // 256 campioni a 16 kHz = 16 ms esatti
 const int MAX_AUDIO_CHUNK    = PDM_BUFFER_SAMPLES / DECIMATION_FACTOR; // 8 campioni
 
 // Registri interni IMU LSM9DS1 per impostare fondo scala +-2g a 119 Hz
 const uint8_t LSM9DS1_ACC_ADDR  = 0x6B;
 const uint8_t CTRL_REG6_XL      = 0x20;
-const uint8_t ODR_119HZ_FS_2G   = 0x60; // ODR = 119 Hz (011), FS = +-2g (00)
+const uint8_t ODR_119HZ_FS_2G   = 0x60; // ODR(Output Data Rate) = 119 Hz (011), FS = +-2g (00)
 
 // Buffer per callback PDM
 short pdmBuffer[PDM_BUFFER_SAMPLES];
@@ -97,9 +97,9 @@ void loop() {
     newAudioReady = false;
     interrupts();
 
-    // Lettura accelerometro (mantiene l'ultimo valore valido se non ancora aggiornato)
+    // Lettura del nuovo campione dall'accelerometro se disponibile (il ciclo while assicura di leggere l'ultimo dato aggiornato)
     static float ax = 0.0f, ay = 0.0f, az = 1.0f;
-    if (IMU.accelerationAvailable()) {
+    while (IMU.accelerationAvailable()) {
       IMU.readAcceleration(ax, ay, az);
       // La libreria scala assumendo +-4g: moltiplichiamo per 0.5 per il fondo scala +-2g
       ax *= 0.5f;
